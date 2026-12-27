@@ -19,7 +19,7 @@ Finished, and public at https://github.com/d-waters/songhaul since 27 December 2
 1. Nothing planned. If a real iPod is at hand again, a quick copy and convert would confirm the polished version.
 
 ## Waiting for the owner
-1. Deleting the old private GitHub project, `ipod-tool-old`.
+Nothing.
 
 ## How to run and check it
 - Double-click `Start Songhaul.bat` (needs Python; it installs the rest in `.venv`), or run `python songhaul.py`.
