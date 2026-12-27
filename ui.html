@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPod Tool</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #ffffff; --ink: #1f1d1a; --muted: #6f6a62; --line: #e4dfd5;
+    --accent: #b4472e; --accent-ink: #ffffff; --hover: #f1ede4; --ok: #2f7d4f; --warn: #a15c00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17161a; --panel: #201f24; --ink: #ece9e3; --muted: #9a958c; --line: #33313a;
+      --accent: #e0714f; --accent-ink: #1a1210; --hover: #2a2930; --ok: #6cc08d; --warn: #e0a955;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header { padding: 14px 20px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  #device { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  button, select, input[type=text], input[type=search] {
+    font: inherit; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px;
+  }
+  button { cursor: pointer; }
+  button:hover { background: var(--hover); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 9px 20px; }
+  button.primary:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.link { border: 0; background: none; padding: 0; color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #search { width: 260px; max-width: 100%; }
+
+  nav { padding: 12px 20px 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  nav button.tab { border-radius: 7px 7px 0 0; border-bottom: 0; color: var(--muted); padding: 8px 16px; }
+  nav button.tab[aria-selected=true] { color: var(--ink); font-weight: 600; background: var(--panel); }
+  #crumb { margin-left: 12px; font-size: 13px; color: var(--muted); }
+  #crumb b { color: var(--ink); }
+
+  main { flex: 1; min-height: 0; margin: 0 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 0 8px 0 0; display: flex; flex-direction: column; }
+  .head, .row { display: grid; align-items: center; gap: 10px; padding: 0 14px; }
+  .head { height: 36px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .row { min-height: 38px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 38px; }
+  .row:hover { background: var(--hover); }
+  .row > *, .head > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .artists .row, .head.artists { grid-template-columns: 22px 1fr 190px 80px; }
+  .albums .row, .head.albums { grid-template-columns: 22px 1.3fr 1fr 60px 80px 80px; }
+  .songs .row, .head.songs { grid-template-columns: 22px 30px 34px 1.4fr 1fr 1fr 56px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .dim { color: var(--muted); }
+  .open { border: 0; background: none; padding: 0; text-align: left; border-radius: 0; }
+  .open:hover { text-decoration: underline; background: none; }
+  .open:focus-visible { outline-offset: -2px; }
+  .play { border: 0; background: none; padding: 2px 6px; color: var(--muted); }
+  .play:hover, .play.on { color: var(--accent); background: none; }
+  #list { flex: 1; overflow-y: auto; }
+  #empty { padding: 60px 20px; text-align: center; color: var(--muted); }
+  #empty p { max-width: 560px; margin: 10px auto 0; }
+  #empty h2 { color: var(--ink); font-size: 18px; margin: 0 0 6px; }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .tag { font-size: 11px; color: var(--warn); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+
+  footer { margin: 0 20px 16px; background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  #summary { font-weight: 600; min-width: 190px; }
+  #dest { width: 220px; }
+  label.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  #progress { flex-basis: 100%; display: none; }
+  #progress.show { display: block; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  #ptext { font-size: 13px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  #ptext .now { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msg { flex-basis: 100%; font-size: 13px; }
+  #msg.err { color: var(--accent); } #msg.ok { color: var(--ok); }
+  #msg ul { margin: 4px 0 0; padding-left: 18px; max-height: 90px; overflow: auto; color: var(--muted); }
+  audio { height: 32px; display: none; }
+  audio.show { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>iPod Tool</h1>
+  <span id="device">Looking for an iPod…</span>
+  <span class="spacer"></span>
+  <audio id="audio" controls></audio>
+  <input type="search" id="search" placeholder="Search artists, albums, songs" aria-label="Search">
+  <button id="rescan" title="Look for the iPod again and re-read its songs">Rescan</button>
+</header>
+
+<nav>
+  <button class="tab" data-tab="artists" aria-selected="true">Artists</button>
+  <button class="tab" data-tab="albums" aria-selected="false">Albums</button>
+  <button class="tab" data-tab="songs" aria-selected="false">Songs</button>
+  <span id="crumb"></span>
+</nav>
+
+<main>
+  <div id="head"></div>
+  <div id="list"><div id="empty"><h2>Looking for an iPod…</h2></div></div>
+</main>
+
+<footer>
+  <span id="summary">Nothing selected</span>
+  <button id="selall">Select everything</button>
+  <button id="clear">Clear</button>
+  <span class="spacer"></span>
+  <label for="drive">Copy to</label>
+  <select id="drive" aria-label="Destination drive"></select>
+  <input type="text" id="dest" placeholder="E:\" aria-label="Destination folder" spellcheck="false">
+  <label class="check" id="mp3label" title="Slower, but plays on car stereos that don't understand iPod (M4A) files">
+    <input type="checkbox" id="mp3"> <span id="mp3text">Convert to MP3</span>
+  </label>
+  <button class="primary" id="export" disabled>Export</button>
+  <div id="progress">
+    <div class="bar"><div id="fill"></div></div>
+    <div id="ptext"><span id="pcount"></span><span class="now" id="pnow"></span><button id="cancel">Cancel</button></div>
+  </div>
+  <div id="msg"></div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: 'base', numeric: true});
+const gb = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const api = (path, body) => fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : undefined).then(r => r.json());
+
+let lib = [], gen = 0, artists = [], albums = [];
+let tab = 'artists', q = '', fArtist = null, fAlbum = null;
+let rows = [];            // what's on screen: [{ids:[...]}]
+const sel = new Set();
+let playing = null, exporting = false, scanState = '';
+
+function buildIndex() {
+  lib.sort((a, b) => cmp(a.group, b.group) || cmp(a.album, b.album) || a.disc - b.disc || a.track - b.track || cmp(a.title, b.title));
+  const am = new Map(), bm = new Map();
+  for (const t of lib) {
+    t.albumKey = t.group + '\u001f' + t.album;
+    t.hay = (t.title + ' ' + t.artist + ' ' + t.group + ' ' + t.album).toLowerCase();
+    if (!am.has(t.group)) am.set(t.group, {name: t.group, tracks: [], albums: new Set()});
+    const a = am.get(t.group); a.tracks.push(t); a.albums.add(t.album);
+    if (!bm.has(t.albumKey)) bm.set(t.albumKey, {key: t.albumKey, album: t.album, artist: t.group, year: t.year, size: 0, tracks: []});
+    const b = bm.get(t.albumKey); b.tracks.push(t); b.size += t.size; if (!b.year) b.year = t.year;
+  }
+  artists = [...am.values()];
+  albums = [...bm.values()];
+}
+
+function boxState(ids) {
+  let n = 0;
+  for (const id of ids) if (sel.has(id)) n++;
+  return n === 0 ? '' : n === ids.length ? 'checked' : 'data-some';
+}
+
+function render() {
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = t => words.every(w => t.hay.includes(w));
+  const head = $('head'), list = $('list');
+  let html = '';
+  rows = [];
+
+  if (!lib.length) {
+    head.innerHTML = '';
+    list.innerHTML = '<div id="empty">' + emptyText() + '</div>';
+    $('crumb').innerHTML = '';
+    return;
+  }
+
+  let crumb = '';
+  if (tab === 'albums' && fArtist) crumb = 'Albums by <b>' + esc(fArtist) + '</b>';
+  if (tab === 'songs' && fAlbum) crumb = 'Songs on <b>' + esc(fAlbum.split('\u001f')[1]) + '</b>';
+  else if (tab === 'songs' && fArtist) crumb = 'Songs by <b>' + esc(fArtist) + '</b>';
+  $('crumb').innerHTML = crumb ? crumb + ' &nbsp;<button class="link" id="showall">Show all</button>' : '';
+
+  if (tab === 'artists') {
+    head.className = 'head artists';
+    head.innerHTML = '<input type="checkbox" id="all" aria-label="Select all shown"><span>Artist</span><span></span><span class="num">Songs</span>';
+    for (const a of artists) {
+      const ts = words.length ? a.tracks.filter(hit) : a.tracks;
+      if (!ts.length) continue;
+      const i = rows.push({ids: ts.map(t => t.id)}) - 1;
+      const nAlb = new Set(ts.map(t => t.album)).size;
+      html += `<div class="row"><input type="checkbox" data-i="${i}" ${boxState(rows[i].ids)} aria-label="Select ${esc(a.name)}">` +
+        `<button class="open" data-artist="${esc(a.name)}">${esc(a.name)}</button>` +
+        `<span class="dim">${nAlb} album${nAlb === 1 ? '' : 's'}</span><span class="num">${ts.length}</span></div>`;
+    }
+    list.className = 'artists';
+  } else if (tab === 'albums') {
+    head.className = 'head albums';
+    head.innerHTML = '<input type="checkbox" id="all" aria-label="Select all shown"><span>Album</span><span>Artist</span><span>Year</span><span class="num">Songs</span><span class="num">Size</span>';
+    for (const b of albums) {
+      if (fArtist && b.artist !== fArtist) continue;
+      const ts = words.length ? b.tracks.filter(hit) : b.tracks;
+      if (!ts.length) continue;
+      const i = rows.push({ids: ts.map(t => t.id)}) - 1;
+      html += `<div class="row"><input type="checkbox" data-i="${i}" ${boxState(rows[i].ids)} aria-label="Select ${esc(b.album)}">` +
+        `<button class="open" data-album="${esc(b.key)}">${esc(b.album)}</button><span class="dim">${esc(b.artist)}</span>` +
+        `<span class="dim">${esc(b.year)}</span><span class="num">${ts.length}</span><span class="num">${gb(ts.reduce((s, t) => s + t.size, 0))}</span></div>`;
+    }
+    list.className = 'albums';
+  } else {
+    head.className = 'head songs';
+    head.innerHTML = '<input type="checkbox" id="all" aria-label="Select all shown"><span></span><span class="num">#</span><span>Title</span><span>Artist</span><span>Album</span><span class="num">Time</span>';
+    for (const t of lib) {
+      if (fAlbum ? t.albumKey !== fAlbum : fArtist && t.group !== fArtist) continue;
+      if (words.length && !hit(t)) continue;
+      const i = rows.push({ids: [t.id]}) - 1;
+      html += `<div class="row"><input type="checkbox" data-i="${i}" ${sel.has(t.id) ? 'checked' : ''} aria-label="Select ${esc(t.title)}">` +
+        `<button class="play${playing === t.id ? ' on' : ''}" data-play="${t.id}" title="Listen" aria-label="Play ${esc(t.title)}">${playing === t.id ? '❚❚' : '▶'}</button>` +
+        `<span class="num">${t.track || ''}</span><span>${esc(t.title)}${t.protected ? '<span class="tag" title="Bought with copy protection; it will copy but may not play">protected</span>' : ''}</span>` +
+        `<span class="dim">${esc(t.artist)}</span><span class="dim">${esc(t.album)}</span><span class="num">${t.dur ? mmss(t.dur) : ''}</span></div>`;
+    }
+    list.className = 'songs';
+  }
+  list.innerHTML = html || '<div id="empty"><h2>No matches</h2>Nothing on the iPod matches “' + esc(q) + '”.</div>';
+  list.querySelectorAll('[data-some]').forEach(c => c.indeterminate = true);
+  list.scrollTop = 0;
+  syncAllBox();
+}
+
+function emptyText() {
+  if (scanState === 'no_ipod') return '<h2>No iPod found</h2>Plug the iPod in, wait for it to show up as a drive in File Explorer, and its music will appear here.' +
+    '<p>Nothing after a minute? Put the iPod in disk mode. An iPod formatted on a Mac can’t be read by Windows: if Windows offers to format it, say no, or its music will be erased. iPod touch and iPhone don’t work with this tool.</p>';
+  if (scanState === 'error') return '<h2>Reading the iPod was interrupted</h2>Check that it’s still plugged in, then press Rescan.';
+  if (scanState === 'ready') return '<h2>No music found</h2>The iPod is connected, but no songs that this tool can read were found on it.';
+  return '<h2>Reading the iPod…</h2><span id="scanprog"></span>';
+}
+
+function syncAllBox() {
+  const all = $('all');
+  if (!all) return;
+  const ids = rows.flatMap(r => r.ids);
+  const n = ids.filter(id => sel.has(id)).length;
+  all.checked = ids.length > 0 && n === ids.length;
+  all.indeterminate = n > 0 && n < ids.length;
+}
+
+function summary() {
+  let size = 0, dur = 0;
+  for (const t of lib) if (sel.has(t.id)) { size += t.size; dur += t.dur; }
+  $('summary').textContent = sel.size
+    ? `${sel.size.toLocaleString()} song${sel.size === 1 ? '' : 's'} selected · ${gb(size)} · ${(dur / 3600).toFixed(1)} hrs`
+    : 'Nothing selected';
+  $('export').disabled = !sel.size || exporting;
+  $('rescan').disabled = exporting;
+  $('export').textContent = sel.size ? `Export ${sel.size.toLocaleString()} song${sel.size === 1 ? '' : 's'}` : 'Export';
+  syncAllBox();
+}
+
+function setIds(ids, on) { for (const id of ids) on ? sel.add(id) : sel.delete(id); }
+
+// ---- events
+document.querySelector('nav').addEventListener('click', e => {
+  const b = e.target.closest('.tab');
+  if (b) { tab = b.dataset.tab; fArtist = fAlbum = null; render(); }
+  if (e.target.id === 'showall') { fArtist = fAlbum = null; render(); }
+});
+let typing = null;
+$('search').addEventListener('input', e => { q = e.target.value; clearTimeout(typing); typing = setTimeout(render, 120); });
+$('head').addEventListener('change', e => {
+  if (e.target.id !== 'all') return;
+  setIds(rows.flatMap(r => r.ids), e.target.checked);
+  $('list').querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = e.target.checked; c.indeterminate = false; });
+  summary();
+});
+$('list').addEventListener('change', e => {
+  const i = e.target.dataset.i;
+  if (i === undefined) return;
+  setIds(rows[i].ids, e.target.checked);
+  summary();
+});
+$('list').addEventListener('click', e => {
+  const el = e.target;
+  if (el.dataset.artist !== undefined) { fArtist = el.dataset.artist; fAlbum = null; tab = 'albums'; q = $('search').value = ''; render(); }
+  else if (el.dataset.album !== undefined) { fAlbum = el.dataset.album; tab = 'songs'; q = $('search').value = ''; render(); }
+  else if (el.dataset.play !== undefined) togglePlay(+el.dataset.play);
+});
+$('selall').onclick = () => { setIds(lib.map(t => t.id), true); render(); summary(); };
+$('clear').onclick = () => { sel.clear(); render(); summary(); };
+$('rescan').onclick = async () => { lib = []; sel.clear(); fArtist = fAlbum = null; scanState = ''; render(); summary(); await api('/api/rescan', {}); loadDrives(); poll(); };
+
+const audio = $('audio');
+function togglePlay(id) {
+  if (playing === id) { audio.pause(); playing = null; }
+  else { playing = id; audio.src = '/api/stream?id=' + id; audio.classList.add('show'); audio.play().catch(() => {}); }
+  markPlaying();
+}
+function markPlaying() {
+  document.querySelectorAll('.play').forEach(b => {
+    const on = +b.dataset.play === playing;
+    b.classList.toggle('on', on); b.textContent = on ? '❚❚' : '▶';
+  });
+}
+audio.addEventListener('error', () => {
+  if (playing === null) return;
+  playing = null; markPlaying();
+  say('The browser can’t play that song. It can still be copied.', 'err');
+});
+audio.addEventListener('ended', () => { playing = null; markPlaying(); });
+audio.addEventListener('pause', () => { if (audio.ended || audio.currentTime === 0) return; playing = null; markPlaying(); });
+
+// ---- destination
+async function loadDrives() {
+  const drives = await api('/api/drives');
+  const dsel = $('drive'), keep = $('dest').value;
+  dsel.innerHTML = drives.map(d =>
+    `<option value="${esc(d.folder)}">${esc(d.root.slice(0, 2))} ${esc(d.label || (d.removable ? 'Removable drive' : 'Local disk'))} — ${gb(d.free)} free${d.removable ? ' (USB)' : ''}</option>`
+  ).join('') + '<option value="">Refresh drive list…</option>';
+  const usb = drives.find(d => d.removable);
+  if (!keep) { $('dest').value = usb ? usb.folder : ''; dsel.value = usb ? usb.folder : ''; if (!usb) dsel.selectedIndex = -1; }
+  else { const m = drives.find(d => keep.toUpperCase().startsWith(d.root.toUpperCase())); dsel.value = m ? m.folder : ''; if (!m) dsel.selectedIndex = -1; }
+}
+$('drive').addEventListener('change', e => {
+  if (e.target.value === '') { $('dest').value = ''; loadDrives(); }
+  else $('dest').value = e.target.value;
+});
+
+// ---- export
+function say(text, cls, items) {
+  const m = $('msg');
+  m.className = cls || '';
+  m.innerHTML = esc(text) + (items && items.length ? '<ul>' + items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>' : '');
+}
+$('export').onclick = async () => {
+  say('');
+  $('export').disabled = true;  // a second click mustn't start a second export
+  let r;
+  try { r = await api('/api/export', {gen, ids: [...sel], dest: $('dest').value, mp3: $('mp3').checked}); }
+  catch { r = {error: 'The tool has stopped. Start it again.'}; }
+  if (!r.ok) { say(r.error, 'err'); return summary(); }
+  exporting = true; summary(); poll();
+};
+$('cancel').onclick = () => api('/api/cancel', {});
+
+function showJob(j) {
+  const active = !!j.running;
+  $('progress').classList.toggle('show', active);
+  if (active) {
+    $('fill').style.width = (j.bytesTotal ? 100 * j.bytesDone / j.bytesTotal : 0) + '%';
+    $('pcount').textContent = `${j.done.toLocaleString()} of ${j.total.toLocaleString()}`;
+    $('pnow').textContent = j.current || '';
+  }
+  if (exporting && j.finished) {
+    exporting = false;
+    const parts = [`${j.copied.toLocaleString()} ${j.mp3 ? 'converted' : 'copied'}`];
+    if (j.skipped) parts.push(`${j.skipped.toLocaleString()} already there`);
+    if (j.errors.length) parts.push(`${j.errors.length} failed`);
+    say((j.stopped ? 'Stopped: ' + j.stopped + ' ' : j.cancelled ? 'Cancelled. ' : 'Done! ') + parts.join(', ') + ` → ${j.dest}` +
+        (j.cancelled || j.errors.length ? '' : '  Eject the iPod, and the flash drive if you used one, before unplugging them.'),
+        j.stopped || j.errors.length ? 'err' : 'ok', j.errors);
+    summary(); loadDrives();
+  }
+  if (j.running && !exporting) { exporting = true; summary(); }
+}
+
+// ---- status polling
+let timer = null;
+async function poll() {
+  clearTimeout(timer);
+  let s;
+  try { s = await api('/api/status'); }
+  catch { $('device').textContent = 'The tool has stopped. Start it again.'; return; }
+  $('mp3').disabled = !s.ffmpeg;
+  $('mp3text').textContent = s.ffmpeg ? 'Convert to MP3' : 'Convert to MP3 (needs ffmpeg)';
+  if (!s.ffmpeg) $('mp3label').title = 'Install ffmpeg (see the README), then start the tool again';
+  const sc = s.scan, prev = scanState;
+  scanState = sc.state;
+  if (sc.state === 'scanning') {
+    $('device').textContent = `Reading the iPod… ${sc.done} of ${sc.total} songs`;
+    const p = $('scanprog'); if (p) p.textContent = sc.total ? `${sc.done} of ${sc.total} songs` : '';
+    else if (!lib.length) render();
+  } else if (sc.state === 'no_ipod') {
+    $('device').textContent = 'No iPod connected';
+    if (prev !== 'no_ipod') render();
+  } else if (sc.state === 'error') {
+    $('device').textContent = 'Lost the iPod';
+    if (prev !== 'error') render();
+  } else if (sc.state === 'ready' && prev !== 'ready') {
+    ({gen, tracks: lib} = await api('/api/library'));
+    buildIndex();
+    const total = lib.reduce((n, t) => n + t.size, 0);
+    $('device').textContent = `${sc.label || 'iPod'} (${sc.ipod.replace(/\\$/, '')}) · ${lib.length.toLocaleString()} songs · ${artists.length} artists · ${albums.length} albums · ${gb(total)}` + (sc.unreadable ? ` · ${sc.unreadable} unreadable` : '');
+    render(); summary();
+  }
+  showJob(s.job);
+  if (sc.state === 'scanning' || s.job.running) timer = setTimeout(poll, 500);
+  else if (sc.state === 'no_ipod') timer = setTimeout(poll, 3000);  // the tool notices when one is plugged in
+}
+
+loadDrives();
+poll();
+</script>
+</body>
+</html>
