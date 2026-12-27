@@ -1,6 +1,6 @@
-"""iPod Tool - browse the music on a classic iPod and copy it to a flash drive.
+"""Songhaul - browse the music on a classic iPod and copy it to a flash drive.
 
-Run:  python ipod_tool.py     (then use the page that opens in your browser)
+Run:  python songhaul.py     (then use the page that opens in your browser)
 
 Options:
   --ipod FOLDER   use this folder instead of looking for an iPod; it must hold
@@ -329,7 +329,7 @@ def is_copy_of(target, item):
     t = item["t"]
     try:
         if item["convert"]:
-            return str(ID3(target).get("TXXX:ipod-tool-source")) == source_id(t)
+            return str(ID3(target).get("TXXX:songhaul-source")) == source_id(t)
         if os.path.getsize(target) != t["size"]:
             return False
         with open(target, "rb") as a, open(t["path"], "rb") as b:
@@ -372,7 +372,7 @@ def stop_ffmpeg(p):
 def convert_to_mp3(t, target):
     base = [FFMPEG, "-nostdin", "-v", "error", "-y", "-i", t["path"], "-map", "0:a:0"]
     mp3 = ["-c:a", "libmp3lame", "-q:a", "2", "-map_metadata", "0",
-           "-metadata", f"ipod-tool-source={source_id(t)}", "-id3v2_version", "3", "-f", "mp3", target]
+           "-metadata", f"songhaul-source={source_id(t)}", "-id3v2_version", "3", "-f", "mp3", target]
     give_up = time.monotonic() + max(600, t["dur"])
     # keep the cover picture; if it's one MP3 can't hold, go without
     for cover in (["-map", "0:v?", "-c:v", "copy"], []):
@@ -491,7 +491,7 @@ def start_export(body):
     try:
         os.makedirs(dest, exist_ok=True)
         free = shutil.disk_usage(dest).free
-        probe = os.path.join(dest, f"ipod-tool-test-{os.getpid()}")
+        probe = os.path.join(dest, f"songhaul-test-{os.getpid()}")
         os.mkdir(probe)  # find out now, not once per song, if it's write-protected
         os.rmdir(probe)
     except OSError as exc:
@@ -652,7 +652,7 @@ def already_running():
     url = f"http://127.0.0.1:{PORT}/"
     try:
         with urllib.request.urlopen(url, timeout=2) as reply:
-            return url if b"<title>iPod Tool</title>" in reply.read(2000) else None
+            return url if b"<title>Songhaul</title>" in reply.read(2000) else None
     except (OSError, ValueError):
         return None
 
@@ -677,7 +677,7 @@ def main():
         sys.exit("The tool is on the iPod itself. Move it to a folder on this computer and start it there.")
     running = already_running()
     if running:
-        print(f"iPod Tool is already open at {running}")
+        print(f"Songhaul is already open at {running}")
         if not args.no_browser:
             webbrowser.open(running)
         return
@@ -689,7 +689,7 @@ def main():
     server = make_server()
     start_scan()
     url = f"http://127.0.0.1:{server.server_port}/"
-    print(f"iPod Tool is running at {url}\nLeave this window open while you use it. Press Ctrl+C to quit.")
+    print(f"Songhaul is running at {url}\nLeave this window open while you use it. Press Ctrl+C to quit.")
     if not args.no_browser:
         webbrowser.open(url)
     try:

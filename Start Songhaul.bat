@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title iPod Tool
+title Songhaul
 pushd "%~dp0"
 
-if not exist "ipod_tool.py" goto notunzipped
+if not exist "songhaul.py" goto notunzipped
 if exist "%~d0\iPod_Control" goto onipod
 
 rem Skip setup if it was done before and still works
@@ -20,7 +20,7 @@ echo Setting up. This needs the internet and takes a minute...
 ".venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check -r requirements.txt || goto failed
 
 :run
-".venv\Scripts\python.exe" ipod_tool.py %*
+".venv\Scripts\python.exe" songhaul.py %*
 pause
 popd
 exit /b

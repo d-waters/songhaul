@@ -1,4 +1,4 @@
-# iPod Tool
+# Songhaul
 
 Get your music off an old iPod. Plug it in, browse it by artist, album or song, tick what you want, and copy it to a flash drive or a folder, with proper names and folders instead of the iPod's scrambled ones. It can also convert songs to MP3 for car stereos and players that don't understand Apple's files.
 
@@ -22,7 +22,7 @@ Get your music off an old iPod. Plug it in, browse it by artist, album or song, 
 1. Install [Python](https://www.python.org/downloads/) 3.10 or newer.
 2. Download this project (**Code → Download ZIP**), then right-click the ZIP file and choose **Extract All**.
 3. If iTunes is installed, stop it syncing before you plug the iPod in, because syncing with a different library can erase it. In iTunes, go to **Edit → Preferences → Devices** and tick **Prevent iPods, iPhones, and iPads from syncing automatically**. If you use Apple's newer Apple Devices app, check that it won't sync the iPod either.
-4. Plug in the iPod and double-click **`Start iPod Tool.bat`**. The first start takes a minute to set itself up. If Windows says it protected your PC, that's because the file was downloaded: choose **More info → Run anyway**.
+4. Plug in the iPod and double-click **`Start Songhaul.bat`**. The first start takes a minute to set itself up. If Windows says it protected your PC, that's because the file was downloaded: choose **More info → Run anyway**.
 5. Your browser opens with your music. Tick what you want, choose where to copy it, and press **Export**.
 
 Leave the black window open while you use the tool, and close it when you're done. **Then eject the iPod in File Explorer (right-click → Eject) before you unplug it**, and the flash drive too. Pulling out an iPod that's still busy can damage the music on it.
@@ -56,14 +56,14 @@ The tool can't find an iPod or list drives by itself here, so you tell it where 
 ```
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python ipod_tool.py --ipod /path/to/ipod
+.venv/bin/python songhaul.py --ipod /path/to/ipod
 ```
 
 `--ipod` also works on Windows, for example with a backup copy of an iPod. The folder must contain `iPod_Control`, which is usually hidden.
 
 ## For developers
 
-One Python file (`ipod_tool.py`), one page (`ui.html`) and one library ([mutagen](https://mutagen.readthedocs.io/)). The page is served only to your own computer. Run the tests, which build a small pretend iPod, with:
+One Python file (`songhaul.py`), one page (`ui.html`) and one library ([mutagen](https://mutagen.readthedocs.io/)). The page is served only to your own computer. Run the tests, which build a small pretend iPod, with:
 
 ```
 python -m unittest

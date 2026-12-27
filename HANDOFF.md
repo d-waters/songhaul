@@ -1,10 +1,10 @@
-# iPod Tool handoff
+# Songhaul handoff
 
 Updated: 2026-12-27
 Status: Completed
 
 ## What this is
-A small Windows tool that opens in the browser to browse the music on a classic iPod and copy it to a flash drive or folder, converting to MP3 if wanted. It only reads from the iPod.
+Formerly iPod Tool; its folder on the owner's computer is still `Labs/ipodTool`. A small Windows tool that opens in the browser to browse the music on a classic iPod and copy it to a flash drive or folder, converting to MP3 if wanted. It only reads from the iPod.
 
 ## Where it stands
 Finished and ready to be made public once the owner says so. The final polish fixed the bugs below, and added a README, an MIT licence, automatic tests and a launcher that sets itself up on a new computer.
@@ -23,6 +23,6 @@ Finished and ready to be made public once the owner says so. The final polish fi
 2. Deleting the old private GitHub project, `ipod-tool-old`. Its history is also saved in `work/backup/` on the owner's computer.
 
 ## How to run and check it
-- Double-click `Start iPod Tool.bat` (needs Python; it installs the rest in `.venv`), or run `python ipod_tool.py`.
+- Double-click `Start Songhaul.bat` (needs Python; it installs the rest in `.venv`), or run `python songhaul.py`.
 - MP3 conversion needs ffmpeg installed.
 - Tests: `python -m unittest` (a few seconds, no iPod needed).

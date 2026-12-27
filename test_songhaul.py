@@ -1,4 +1,4 @@
-"""Checks for iPod Tool. No iPod needed: they build a small pretend one.
+"""Checks for Songhaul. No iPod needed: they build a small pretend one.
 
 Run:  python -m unittest
 """
@@ -18,7 +18,7 @@ from unittest import mock
 from mutagen.id3 import TALB, TIT2, TPE1, TRCK
 from mutagen.wave import WAVE
 
-import ipod_tool as app
+import songhaul as app
 
 
 def make_song(path, title=None, artist=None, album=None, track=None):
@@ -329,7 +329,7 @@ class Web(Base):
 
     def test_page_and_library(self):
         self.scan()
-        self.assertIn(b"iPod Tool", self.get("/")[1])
+        self.assertIn(b"Songhaul", self.get("/")[1])
         lib = json.loads(self.get("/api/library")[1])["tracks"]
         self.assertEqual(len(lib), 3)
         self.assertNotIn("path", lib[0])
