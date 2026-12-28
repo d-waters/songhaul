@@ -4,6 +4,8 @@ Get your music off an old iPod. Plug it in, browse it by artist, album or song, 
 
 ![The song list with four songs ticked, ready to export as MP3](docs/screenshot.png)
 
+Songhaul is part of [AudioHaul](https://audiohaul.com/), a set of free audio tools that run in your browser.
+
 - **Your iPod is only read, never changed.** The tool also refuses to copy onto an iPod.
 - **No iTunes needed.** It runs on your own computer, in your browser. Your music is never uploaded.
 - **Listen first.** Press play next to a song to check it's the one you want.
@@ -34,6 +36,8 @@ This needs the free program [ffmpeg](https://ffmpeg.org/). Open the Start menu, 
 ```
 winget install Gyan.FFmpeg
 ```
+
+Rather not install anything? Copy the originals, then turn them into MP3s in your browser with the [AudioHaul converter](https://audiohaul.com/). The files stay on your computer.
 
 Titles and artists are kept, and nearly always the cover picture. Songs that are already MP3 are copied as they are. Converting loses a little quality, so leave it off unless something won't play the originals.
 
